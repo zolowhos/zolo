@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>projects — zolo</title>
   <link rel="icon" href="../assets/imgs/pfp.jpg">
-  <link rel="stylesheet" href="../css/styles.css?v=48">
+  <link rel="stylesheet" href="../css/styles.css?v=49">
 </head>
 <body>
   <main>
@@ -224,7 +224,7 @@
       cv.height = h;
       const cx = cv.getContext("2d", { willReadFrequently: true });
       cx.drawImage(img, 0, 0);
-      const stops = [];
+      const colors = [];
       for (let i = 0; i < bands; i++) {
         let x, y, sw, sh;
         if (side === "right") {
@@ -248,21 +248,34 @@
         }
         r /= wsum; g /= wsum; b /= wsum;
         const mean = (r + g + b) / 3;
-        const rr = Math.round(amplifyChannel(mean, r));
-        const gg = Math.round(amplifyChannel(mean, g));
-        const bb = Math.round(amplifyChannel(mean, b));
-        stops.push(`rgb(${rr} ${gg} ${bb}) ${Math.round((i / (bands - 1)) * 100)}%`);
+        colors.push([
+          amplifyChannel(mean, r),
+          amplifyChannel(mean, g),
+          amplifyChannel(mean, b)
+        ]);
       }
+      const smoothed = smoothColors(smoothColors(colors));
+      const stops = smoothed.map(([r, g, b], i) =>
+        `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)}) ${Math.round((i / (bands - 1)) * 100)}%`
+      );
       const dir = side === "right" ? "to bottom" : "to right";
       return `linear-gradient(${dir}, ${stops.join(", ")})`;
+    }
+
+    function smoothColors(colors) {
+      return colors.map((c, i) => {
+        const prev = colors[Math.max(0, i - 1)];
+        const next = colors[Math.min(colors.length - 1, i + 1)];
+        return c.map((v, ch) => (prev[ch] + 2 * v + next[ch]) / 4);
+      });
     }
 
     document.querySelectorAll(".project-card").forEach((card) => {
       const img = card.querySelector(".project-card-media img");
       if (!img) return;
       const apply = () => {
-        const right = sampleEdge(img, "right", 8);
-        const bottom = sampleEdge(img, "bottom", 8);
+        const right = sampleEdge(img, "right", 14);
+        const bottom = sampleEdge(img, "bottom", 14);
         if (right) card.style.setProperty("--edge-right", right);
         if (bottom) card.style.setProperty("--edge-bottom", bottom);
       };
