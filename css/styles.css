@@ -865,16 +865,13 @@ html.projects-page::-webkit-scrollbar-thumb {
   background: none;
   border: 0;
   cursor: pointer;
-  filter:
-    drop-shadow(0 0 4px currentColor)
-    drop-shadow(0 0 9px color-mix(in srgb, currentColor 45%, transparent));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 50%, transparent));
 }
 
 .project-card-tag:hover {
   filter:
-    brightness(1.3)
-    drop-shadow(0 0 4px currentColor)
-    drop-shadow(0 0 9px color-mix(in srgb, currentColor 45%, transparent));
+    brightness(1.2)
+    drop-shadow(0 0 3px color-mix(in srgb, currentColor 50%, transparent));
 }
 
 
@@ -944,9 +941,7 @@ html.projects-page::-webkit-scrollbar-thumb {
   color: #fff;
   font-size: 13px;
   font-weight: 700;
-  filter:
-    drop-shadow(0 0 4px currentColor)
-    drop-shadow(0 0 9px color-mix(in srgb, currentColor 45%, transparent));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 50%, transparent));
 }
 
 .post-title {
