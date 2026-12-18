@@ -808,6 +808,17 @@ html.projects-page::-webkit-scrollbar-thumb {
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: -30px;
+  background-image: var(--art), var(--art), var(--art);
+  background-size: cover;
+  background-position: left center;
+  background-blend-mode: screen;
+  filter: blur(90px) brightness(0.85) saturate(3.5);
+}
+
 .project-card:hover {
   border-color: rgba(255, 255, 255, 0.14);
   transform: translateY(-2px);
@@ -870,6 +881,7 @@ html.projects-page::-webkit-scrollbar-thumb {
 .project-card-tag[data-tag="vrchat"] { color: #2dd4bf; }
 
 .project-card-info {
+  position: relative;
   padding: 26px 28px 30px;
   text-align: right;
 }
