@@ -856,6 +856,7 @@ html.projects-page::-webkit-scrollbar-thumb {
   font: inherit;
   font-size: 13px;
   font-weight: 700;
+  color: #fff;
   background: none;
   border: 0;
   cursor: pointer;
@@ -871,20 +872,6 @@ html.projects-page::-webkit-scrollbar-thumb {
     drop-shadow(0 0 9px color-mix(in srgb, currentColor 45%, transparent));
 }
 
-.project-card-tag[data-tag="opensource"] { color: #4ade80; }
-.project-card-tag[data-tag="closedsource"] { color: #f87171; }
-.project-card-tag[data-tag="c"] { color: #a8b3c1; }
-.project-card-tag[data-tag="c++"] { color: #f472b6; }
-.project-card-tag[data-tag="c#"] { color: #86efac; }
-.project-card-tag[data-tag="python"] { color: #60a5fa; }
-.project-card-tag[data-tag="java"] { color: #fb923c; }
-.project-card-tag[data-tag="javascript"] { color: #facc15; }
-.project-card-tag[data-tag="golang"] { color: #22d3ee; }
-.project-card-tag[data-tag="html"] { color: #ff7a59; }
-.project-card-tag[data-tag="css"] { color: #a78bfa; }
-.project-card-tag[data-tag="reverse-engineering"] { color: #e879f9; }
-.project-card-tag[data-tag="il2cpp"] { color: #7dd3fc; }
-.project-card-tag[data-tag="vrchat"] { color: #2dd4bf; }
 
 .project-card-info {
   position: relative;
