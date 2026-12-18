@@ -999,14 +999,124 @@ html.projects-page::-webkit-scrollbar-thumb {
   margin: 34px 0 12px;
 }
 
-.post-copy ul {
+.post-copy ul,
+.post-copy ol {
   margin: 0 0 18px;
-  padding-left: 1.2em;
+  padding-left: 1.4em;
 }
 
 .post-copy li { margin: 0 0 6px; }
 
 .post-copy li::marker { color: #5c5c62; }
+
+.post-lede {
+  color: #8f8f94;
+  font-size: 16px;
+  font-style: italic;
+}
+
+.post-copy hr {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin: 30px 0;
+}
+
+.post-copy h3 {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 28px 0 10px;
+}
+
+.post-copy strong { color: #eaeaea; }
+
+.post-copy code {
+  font-family: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+  font-size: 0.86em;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.post-copy pre {
+  position: relative;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  background: #0c0c0f;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.post-copy pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #d6d6da;
+  white-space: pre;
+}
+
+.post-copy pre[data-lang]::after {
+  content: attr(data-lang);
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #54545c;
+}
+
+.post-copy table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 22px;
+  font-size: 14px;
+}
+
+.post-copy th,
+.post-copy td {
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.post-copy th {
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+.post-copy td { color: #b9b9be; }
+
+.post-figure {
+  margin: 26px 0 30px;
+  text-align: center;
+}
+
+.post-figure img {
+  display: inline-block;
+  max-width: min(100%, 520px);
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.post-figure figcaption {
+  margin-top: 10px;
+  color: #7a7a80;
+  font-size: 13px;
+  font-style: italic;
+}
 
 .post-placeholder {
   color: #5c5c62;
