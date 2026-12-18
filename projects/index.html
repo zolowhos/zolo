@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>projects — zolo</title>
   <link rel="icon" href="../assets/imgs/pfp.jpg">
-  <link rel="stylesheet" href="../css/styles.css?v=49">
+  <link rel="stylesheet" href="../css/styles.css?v=50">
 </head>
 <body>
   <main>
@@ -213,10 +213,31 @@
     });
 
     function amplifyChannel(mean, v) {
-      return Math.min(255, Math.max(0, (mean + (v - mean) * 2.0) * 0.9));
+      return Math.min(255, Math.max(0, (mean + (v - mean) * 2.2) * 0.55));
     }
 
-    function sampleEdge(img, side, bands) {
+    function averageStrip(cx, x, y, sw, sh) {
+      const d = cx.getImageData(x, y, sw, sh).data;
+      let r = 0, g = 0, b = 0, wsum = 0;
+      for (let p = 0; p < d.length; p += 16) {
+        const pr = d[p], pg = d[p + 1], pb = d[p + 2];
+        const lum = 0.2126 * pr + 0.7152 * pg + 0.0722 * pb;
+        const hi = Math.max(pr, pg, pb), lo = Math.min(pr, pg, pb);
+        const sat = hi === 0 ? 0 : (hi - lo) / hi;
+        const wgt = lum * lum * (0.2 + sat * sat * 5) + 2;
+        r += pr * wgt; g += pg * wgt; b += pb * wgt;
+        wsum += wgt;
+      }
+      r /= wsum; g /= wsum; b /= wsum;
+      const mean = (r + g + b) / 3;
+      return [
+        amplifyChannel(mean, r),
+        amplifyChannel(mean, g),
+        amplifyChannel(mean, b)
+      ];
+    }
+
+    function sampleSections(img) {
       const w = img.naturalWidth, h = img.naturalHeight;
       if (!w || !h) return null;
       const cv = document.createElement("canvas");
@@ -225,59 +246,24 @@
       const cx = cv.getContext("2d", { willReadFrequently: true });
       cx.drawImage(img, 0, 0);
       const colors = [];
-      for (let i = 0; i < bands; i++) {
-        let x, y, sw, sh;
-        if (side === "right") {
-          sw = Math.max(1, Math.round(w * 0.2));
-          sh = Math.max(1, Math.round(h / bands));
-          x = w - sw;
-          y = Math.min(h - sh, Math.round((h * i) / bands));
-        } else {
-          sw = Math.max(1, Math.round(w / bands));
-          sh = Math.max(1, Math.round(h * 0.2));
-          x = Math.min(w - sw, Math.round((w * i) / bands));
-          y = h - sh;
-        }
-        const d = cx.getImageData(x, y, sw, sh).data;
-        let r = 0, g = 0, b = 0, wsum = 0;
-        for (let p = 0; p < d.length; p += 16) {
-          const lum = 0.2126 * d[p] + 0.7152 * d[p + 1] + 0.0722 * d[p + 2];
-          const wgt = lum * lum + 4;
-          r += d[p] * wgt; g += d[p + 1] * wgt; b += d[p + 2] * wgt;
-          wsum += wgt;
-        }
-        r /= wsum; g /= wsum; b /= wsum;
-        const mean = (r + g + b) / 3;
-        colors.push([
-          amplifyChannel(mean, r),
-          amplifyChannel(mean, g),
-          amplifyChannel(mean, b)
-        ]);
+      for (let i = 0; i < 3; i++) {
+        const stripW = Math.max(1, Math.round(w / 9));
+        const mid = Math.round((i + 0.5) * (w / 3));
+        const x = Math.max(0, Math.min(w - stripW, mid - Math.round(stripW / 2)));
+        colors.push(averageStrip(cx, x, 0, stripW, h));
       }
-      const smoothed = smoothColors(smoothColors(colors));
-      const stops = smoothed.map(([r, g, b], i) =>
-        `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)}) ${Math.round((i / (bands - 1)) * 100)}%`
+      const stops = colors.map(([r, g, b], i) =>
+        `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)}) ${i * 50}%`
       );
-      const dir = side === "right" ? "to bottom" : "to right";
-      return `linear-gradient(${dir}, ${stops.join(", ")})`;
-    }
-
-    function smoothColors(colors) {
-      return colors.map((c, i) => {
-        const prev = colors[Math.max(0, i - 1)];
-        const next = colors[Math.min(colors.length - 1, i + 1)];
-        return c.map((v, ch) => (prev[ch] + 2 * v + next[ch]) / 4);
-      });
+      return `linear-gradient(to right, ${stops.join(", ")})`;
     }
 
     document.querySelectorAll(".project-card").forEach((card) => {
       const img = card.querySelector(".project-card-media img");
       if (!img) return;
       const apply = () => {
-        const right = sampleEdge(img, "right", 14);
-        const bottom = sampleEdge(img, "bottom", 14);
-        if (right) card.style.setProperty("--edge-right", right);
-        if (bottom) card.style.setProperty("--edge-bottom", bottom);
+        const gradient = sampleSections(img);
+        if (gradient) card.style.setProperty("--edge", gradient);
       };
       if (img.complete && img.naturalWidth) apply();
       else img.addEventListener("load", apply, { once: true });
