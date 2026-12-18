@@ -811,12 +811,10 @@ html.projects-page::-webkit-scrollbar-thumb {
 .project-card::before {
   content: "";
   position: absolute;
-  inset: -30px;
-  background-image: var(--art), var(--art), var(--art);
-  background-size: cover;
-  background-position: left center;
-  background-blend-mode: screen;
-  filter: blur(90px) brightness(0.85) saturate(3.5);
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(5, 5, 7, 0) 0%, rgba(5, 5, 7, 0.35) 42%, rgba(5, 5, 7, 0.82) 100%),
+    var(--edge-right, none);
 }
 
 .project-card:hover {
@@ -1001,6 +999,11 @@ html.projects-page::-webkit-scrollbar-thumb {
 @media (max-width: 760px) {
   .blog { padding: 72px 18px 64px; }
   .project-card { grid-template-columns: 1fr; }
+  .project-card::before {
+    background-image:
+      linear-gradient(to bottom, rgba(5, 5, 7, 0) 0%, rgba(5, 5, 7, 0.35) 42%, rgba(5, 5, 7, 0.85) 100%),
+      var(--edge-bottom, none);
+  }
   .project-card-media {
     min-height: 0;
     aspect-ratio: 16 / 9;
