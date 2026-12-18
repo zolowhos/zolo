@@ -5,63 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>projects — zolo</title>
   <link rel="icon" href="../assets/imgs/pfp.jpg">
-  <link rel="stylesheet" href="../css/styles.css?v=45">
+  <link rel="stylesheet" href="../css/styles.css?v=46">
 </head>
 <body>
   <main>
     <section class="blog" id="blog-list">
+      <a class="blog-back" href="/" aria-label="Back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>
+      </a>
       <div class="blog-inner">
-        <div class="blog-top">
-          <a class="blog-back" href="/" aria-label="Back">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>
-          </a>
-          <h1 class="blog-heading">projects</h1>
+        <div class="project-search">
+          <input type="text" id="project-search-input" placeholder="Search Stuff here...." aria-label="Search projects" autocomplete="off" spellcheck="false">
+          <button class="project-search-btn" id="project-search-btn" type="button" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16.5 16.5L21 21"/></svg>
+          </button>
         </div>
+        <p class="project-search-empty is-hidden" id="project-search-empty">no projects match that search</p>
 
-        <article class="blog-post">
-          <img class="blog-post-photo" src="../assets/imgs/zolobanner.png" alt="zolo.mov site preview">
-          <div class="blog-post-body">
-            <h2 class="blog-post-title"><a href="#1">zolo.mov</a></h2>
-            <div class="blog-post-copy">
+        <article class="project-card">
+          <div class="project-card-media">
+            <img src="../assets/imgs/zolobanner.png" alt="zolo.mov site preview">
+            <div class="project-card-tags">
+              <button class="project-card-tag" type="button" data-tag="opensource">#opensource</button>
+              <button class="project-card-tag" type="button" data-tag="javascript">#javascript</button>
+              <button class="project-card-tag" type="button" data-tag="html">#html</button>
+              <button class="project-card-tag" type="button" data-tag="css">#css</button>
+            </div>
+          </div>
+          <div class="project-card-info">
+            <h2 class="project-card-title"><a class="project-card-open" href="#1">zolo.mov</a></h2>
+            <div class="project-card-copy">
               <p>This site. A single-page biolink with a WebGL background, music, and a short about section.</p>
               <p>Built with HTML, CSS, and JavaScript. No framework.</p>
             </div>
-            <div class="project-links blog-post-links">
-              <a href="https://zolo.mov" target="_blank" rel="noreferrer">Live site</a>
-              <a href="https://github.com/zolowhos/zolo" target="_blank" rel="noreferrer">Source</a>
-            </div>
           </div>
         </article>
 
-        <article class="blog-post">
-          <img class="blog-post-photo" src="../assets/imgs/antibanner.png" alt="antistrefo code preview">
-          <div class="blog-post-body">
-            <h2 class="blog-post-title"><a href="#2">antistrefo</a></h2>
-            <div class="blog-post-copy">
+        <article class="project-card">
+          <div class="project-card-media">
+            <img src="../assets/imgs/antibanner.png" alt="antistrefo code preview">
+            <div class="project-card-tags">
+              <button class="project-card-tag" type="button" data-tag="opensource">#opensource</button>
+              <button class="project-card-tag" type="button" data-tag="c">#c</button>
+              <button class="project-card-tag" type="button" data-tag="c++">#c++</button>
+              <button class="project-card-tag" type="button" data-tag="python">#python</button>
+            </div>
+          </div>
+          <div class="project-card-info">
+            <h2 class="project-card-title"><a class="project-card-open" href="#2">antistrefo</a></h2>
+            <div class="project-card-copy">
               <p>A static analyzer and decompiler for applications, libraries, or whatever you point it at.</p>
               <p>Written in C and C++, with Python in the mix. Aimed at reverse engineering work where you need readable structure out of a binary.</p>
             </div>
-            <div class="project-links blog-post-links">
-              <a href="https://github.com/zolowhos/antistrefo" target="_blank" rel="noreferrer">Source</a>
-            </div>
           </div>
         </article>
 
-        <article class="blog-post">
-          <img class="blog-post-photo" src="../assets/imgs/dumper.png" alt="exportapi terminal dump">
-          <div class="blog-post-body">
-            <h2 class="blog-post-title"><a href="#3">exportapi</a></h2>
-            <div class="blog-post-copy">
-              <p>Closed-source VRChat dumper. It walks the game’s obfuscated IL2CPP exports and writes a correct mapping, plus a dump of the game assemblies and offsets for game data.</p>
-              <ul>
-                <li>Resolved exports and RVAs</li>
-                <li>Assembly dump and offsets</li>
-                <li>Packaged output for later use</li>
-              </ul>
-              <p>Offsets live on the site. Source stays private.</p>
+        <article class="project-card">
+          <div class="project-card-media">
+            <img src="../assets/imgs/dumper.png" alt="exportapi terminal dump">
+            <div class="project-card-tags">
+              <button class="project-card-tag" type="button" data-tag="closedsource">#closedsource</button>
+              <button class="project-card-tag" type="button" data-tag="reverse-engineering">#reverse-engineering</button>
+              <button class="project-card-tag" type="button" data-tag="il2cpp">#il2cpp</button>
+              <button class="project-card-tag" type="button" data-tag="vrchat">#vrchat</button>
             </div>
-            <div class="project-links blog-post-links">
-              <a href="https://zolo.mov/offsets" target="_blank" rel="noreferrer">Offsets</a>
+          </div>
+          <div class="project-card-info">
+            <h2 class="project-card-title"><a class="project-card-open" href="#3">exportapi</a></h2>
+            <div class="project-card-copy">
+              <p>Closed-source VRChat dumper. It walks the game’s obfuscated IL2CPP exports and writes a correct mapping, plus a dump of the game assemblies and offsets for game data.</p>
+              <p>Offsets live on the site. Source stays private.</p>
             </div>
           </div>
         </article>
@@ -167,6 +180,37 @@
 
     window.addEventListener("hashchange", syncProjectsView);
     syncProjectsView();
+
+    const input = document.getElementById("project-search-input");
+    const searchBtn = document.getElementById("project-search-btn");
+    const empty = document.getElementById("project-search-empty");
+    const cards = [...document.querySelectorAll(".project-card")];
+    const haystacks = cards.map((card) => card.textContent.toLowerCase());
+
+    function applyProjectSearch() {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card, i) => {
+        const show = !q || haystacks[i].includes(q);
+        card.classList.toggle("is-filtered-out", !show);
+        if (show) visible++;
+      });
+      empty.classList.toggle("is-hidden", visible > 0);
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") applyProjectSearch();
+    });
+    searchBtn.addEventListener("click", applyProjectSearch);
+
+    document.querySelectorAll(".project-card-tag").forEach((tag) => {
+      tag.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = tag.textContent.trim();
+        applyProjectSearch();
+      });
+    });
   </script>
 </body>
 </html>

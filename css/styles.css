@@ -720,16 +720,62 @@ html.projects-page::-webkit-scrollbar-thumb {
 }
 
 .blog-inner {
-  width: min(960px, 100%);
+  width: min(1080px, 100%);
   margin: 0 auto;
 }
 
-.blog-top {
+.project-search {
   display: flex;
-  align-items: center;
   gap: 10px;
-  margin-bottom: 36px;
+  margin-bottom: 22px;
 }
+
+.project-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 18px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.project-search input::placeholder { color: var(--dim); }
+
+.project-search input:focus { border-color: rgba(255, 255, 255, 0.2); }
+
+.project-search-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 47px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.project-search-btn:hover { border-color: rgba(255, 255, 255, 0.2); }
+
+.project-search-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.project-search-empty {
+  margin: 0 0 18px;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.project-search-empty.is-hidden { display: none; }
 
 .blog-back {
   position: fixed;
@@ -750,71 +796,117 @@ html.projects-page::-webkit-scrollbar-thumb {
   height: 22px;
 }
 
-.blog-heading {
-  margin: 0;
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: #fff;
-}
-
-.blog-post {
+.project-card {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
-  gap: 28px;
-  align-items: start;
-  padding: 28px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  scroll-margin-top: 24px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  margin-bottom: 22px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.blog-post:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+.project-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
 }
 
-.blog-post-photo {
-  display: block;
+.project-card.is-filtered-out { display: none; }
+
+.project-card-media {
+  position: relative;
+  min-height: 200px;
+}
+
+.project-card-media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: 100%;
   object-fit: cover;
   object-position: center;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #141416;
+  mask-image: linear-gradient(to right, #000 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 55%, transparent 100%);
 }
 
-.blog-post-title {
+.project-card-tags {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.project-card-tag {
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+.project-card-tag:hover { filter: brightness(1.35); }
+
+.project-card-tag[data-tag="opensource"] { color: #4ade80; }
+.project-card-tag[data-tag="closedsource"] { color: #f87171; }
+.project-card-tag[data-tag="c"] { color: #a8b3c1; }
+.project-card-tag[data-tag="c++"] { color: #f472b6; }
+.project-card-tag[data-tag="c#"] { color: #86efac; }
+.project-card-tag[data-tag="python"] { color: #60a5fa; }
+.project-card-tag[data-tag="java"] { color: #fb923c; }
+.project-card-tag[data-tag="javascript"] { color: #facc15; }
+.project-card-tag[data-tag="golang"] { color: #22d3ee; }
+.project-card-tag[data-tag="html"] { color: #ff7a59; }
+.project-card-tag[data-tag="css"] { color: #a78bfa; }
+.project-card-tag[data-tag="reverse-engineering"] { color: #e879f9; }
+.project-card-tag[data-tag="il2cpp"] { color: #7dd3fc; }
+.project-card-tag[data-tag="vrchat"] { color: #2dd4bf; }
+
+.project-card-info {
+  padding: 26px 28px 30px;
+  text-align: right;
+}
+
+.project-card-title {
   margin: 0 0 14px;
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.03em;
 }
 
-.blog-post-title a {
+.project-card-open {
   color: inherit;
   text-decoration: none;
 }
 
-.blog-post-title a:hover { color: #fff; }
+.project-card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
 
-.blog-post-copy {
+.project-card-open:focus-visible::after {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: -2px;
+  border-radius: 18px;
+}
+
+.project-card-copy {
   color: #c8c8c8;
   font-size: 15px;
   line-height: 1.55;
 }
 
-.blog-post-copy p { margin: 0 0 12px; }
+.project-card-copy p { margin: 0 0 10px; }
 
-.blog-post-copy ul {
-  margin: 0 0 12px;
-  padding-left: 1.2em;
-}
-
-.blog-post-copy li { margin: 0 0 6px; }
-
-.blog-post-links {
-  margin: 18px 0 0;
-}
+.project-card-copy p:last-child { margin-bottom: 0; }
 
 .post {
   position: relative;
@@ -887,8 +979,8 @@ html.projects-page::-webkit-scrollbar-thumb {
 .post-copy li { margin: 0 0 6px; }
 
 .blog-back:focus-visible,
-.blog-post-title a:focus-visible,
-.blog-post-links a:focus-visible,
+.project-card-tag:focus-visible,
+.project-search-btn:focus-visible,
 .post-bar a:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.7);
   outline-offset: 3px;
@@ -896,12 +988,17 @@ html.projects-page::-webkit-scrollbar-thumb {
 
 @media (max-width: 760px) {
   .blog { padding: 72px 18px 64px; }
-  .blog-heading { font-size: 34px; }
-  .blog-post {
-    grid-template-columns: 1fr;
-    gap: 18px;
+  .project-card { grid-template-columns: 1fr; }
+  .project-card-media {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
   }
-  .blog-post-title { font-size: 24px; }
+  .project-card-media img {
+    mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  }
+  .project-card-info { padding: 20px 20px 24px; }
+  .project-card-title { font-size: 24px; }
   .post { padding: 72px 18px 64px; place-items: start; }
   .post-inner {
     grid-template-columns: 1fr;
