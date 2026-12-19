@@ -8,13 +8,13 @@
   <link rel="icon" href="../assets/imgs/pfp.jpg">
   <style>
     :root {
-      --bg: #060608;
-      --panel: #0c0c10;
-      --panel-2: #101014;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #d6d6da;
-      --dim: #7a7a80;
-      --dimmer: #54545c;
+      --bg: #050505;
+      --panel: #141414;
+      --panel-2: #181818;
+      --border: rgba(255, 255, 255, 0.06);
+      --text: #f4f4f4;
+      --dim: #8d8d8d;
+      --dimmer: #5e5e5e;
       --mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
     }
 
@@ -62,36 +62,23 @@
       overflow-y: auto;
     }
 
-    .off-nav-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--dimmer);
-      padding: 0 10px 10px;
-    }
-
     .off-nav-item {
       display: block;
       width: 100%;
-      text-align: left;
-      padding: 9px 10px;
+      text-align: right;
+      padding: 7px 6px;
       background: none;
       border: 0;
-      border-radius: 8px;
       color: var(--dim);
       font: inherit;
-      font-size: 14px;
+      font-size: 14.5px;
       cursor: pointer;
-      transition: background 0.12s ease, color 0.12s ease;
+      transition: color 0.12s ease;
     }
 
-    .off-nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+    .off-nav-item:hover { color: var(--text); }
 
-    .off-nav-item.is-active {
-      background: rgba(255, 255, 255, 0.07);
-      color: #fff;
-    }
+    .off-nav-item.is-active { color: #fff; }
 
     .off-main {
       display: flex;
@@ -107,13 +94,15 @@
     }
 
     .off-version {
+      width: 100%;
+      justify-content: center;
       font-family: var(--mono);
       font-size: 13px;
       color: var(--text);
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 16px;
+      padding: 10px 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -129,7 +118,7 @@
       position: absolute;
       top: calc(100% + 6px);
       z-index: 50;
-      min-width: 320px;
+      width: 100%;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -173,33 +162,6 @@
       overflow: hidden;
     }
 
-    .off-viewer-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--dim);
-    }
-
-    .off-viewer-bar .file { font-family: var(--mono); color: var(--dimmer); }
-    .off-viewer-bar .lines { margin-left: auto; color: var(--dimmer); }
-
-    .off-copy {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      color: var(--dim);
-      font: inherit;
-      font-size: 12px;
-      padding: 4px 10px;
-      cursor: pointer;
-      transition: color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .off-copy:hover { color: #fff; border-color: rgba(255, 255, 255, 0.2); }
-
     .off-viewer {
       flex: 1;
       min-height: 0;
@@ -235,15 +197,6 @@
       min-height: 0;
     }
 
-    .off-log-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--dimmer);
-      padding-bottom: 10px;
-    }
-
     .off-log-entries {
       flex: 1;
       min-height: 0;
@@ -257,8 +210,6 @@
       font-size: 12.5px;
       line-height: 1.45;
       color: var(--dim);
-      border-left: 2px solid rgba(255, 255, 255, 0.1);
-      padding-left: 10px;
     }
 
     .off-log-entry .tag { color: #9d9da5; font-family: var(--mono); font-size: 11.5px; }
@@ -282,8 +233,7 @@
         padding: 8px;
         gap: 6px;
       }
-      .off-nav-title { display: none; }
-      .off-nav-item { white-space: nowrap; width: auto; }
+      .off-nav-item { white-space: nowrap; width: auto; text-align: center; }
       .off-viewer-wrap { min-height: 62svh; }
       .off-log { max-height: 300px; }
       .off-version-menu { min-width: 0; width: calc(100vw - 40px); }
@@ -297,7 +247,6 @@
 
   <div class="off-shell">
     <aside class="off-nav" id="nav">
-      <div class="off-nav-title">Sections</div>
       <button class="off-nav-item" type="button" data-section="exports">Il2cpp Exports</button>
       <button class="off-nav-item" type="button" data-section="structs">il2cpp Structs</button>
       <button class="off-nav-item" type="button" data-section="metadata">Metadata</button>
@@ -314,17 +263,11 @@
       </div>
 
       <div class="off-viewer-wrap">
-        <div class="off-viewer-bar">
-          <span class="file" id="viewer-file"></span>
-          <span class="lines" id="viewer-lines"></span>
-          <button class="off-copy" id="copy-btn" type="button">copy</button>
-        </div>
         <div class="off-viewer" id="viewer"><div class="off-empty">loading…</div></div>
       </div>
     </main>
 
     <aside class="off-log">
-      <div class="off-log-title">Site log</div>
       <div class="off-log-entries" id="log-entries"><div class="off-empty">loading…</div></div>
     </aside>
   </div>
@@ -338,8 +281,6 @@
     const state = { versions: [], section: "offsets", build: null, text: "" };
 
     const viewer = document.getElementById("viewer");
-    const viewerFile = document.getElementById("viewer-file");
-    const viewerLines = document.getElementById("viewer-lines");
     const versionBtn = document.getElementById("version-btn");
     const versionLabel = document.getElementById("version-label");
     const versionMenu = document.getElementById("version-menu");
@@ -435,8 +376,6 @@
         return;
       }
       const path = "versions/" + state.build + "/" + state.section + ".txt";
-      viewerFile.textContent = path;
-      viewerLines.textContent = "";
       state.text = "";
       viewer.innerHTML = '<div class="off-empty">loading…</div>';
       try {
@@ -448,21 +387,10 @@
         pre.textContent = text;
         viewer.innerHTML = "";
         viewer.appendChild(pre);
-        viewerLines.textContent = text.split("\n").length + " lines";
       } catch {
         viewer.innerHTML = '<div class="off-empty">no ' + state.section + ' data for build ' + state.build + ' yet</div>';
-        viewerLines.textContent = "";
       }
     }
-
-    document.getElementById("copy-btn").addEventListener("click", async (e) => {
-      if (!state.text) return;
-      try {
-        await navigator.clipboard.writeText(state.text);
-        e.target.textContent = "copied";
-        setTimeout(() => { e.target.textContent = "copy"; }, 1200);
-      } catch {}
-    });
 
     async function loadLog() {
       const box = document.getElementById("log-entries");
