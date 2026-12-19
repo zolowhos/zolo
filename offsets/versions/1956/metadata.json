@@ -1,0 +1,12 @@
+{
+  "title": "global-metadata.dat",
+  "files": [
+    {
+      "name": "global-metadata.dat",
+      "url": "global-metadata.dat",
+      "size": "41.4 MB"
+    }
+  ],
+  "proof": "Verified with Il2CppDumper \u2014 221 dummy assemblies dumped, zero errors.",
+  "proofImage": "../assets/imgs/il2cppdumper.png"
+}
