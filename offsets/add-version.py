@@ -4,7 +4,8 @@
 Usage:  python add-version.py
 
 Drop a folder named by build number (e.g. versions/1940/) containing any of
-exports.txt / structs.txt / metadata.txt / offsets.txt, run this, commit, push.
+exports.txt / structs.txt / metadata.txt / offsets.txt / changelogs.txt,
+run this, commit, push.
 Manifest / branch / unity are parsed out of offsets.txt's header when present;
 'added' is kept if the version was already registered, otherwise set to today.
 """
