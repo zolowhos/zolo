@@ -218,7 +218,10 @@
       min-height: 0;
       overflow: auto;
       padding: 14px 16px;
+      font-variant-ligatures: none;
     }
+
+    .off-viewer .hex { color: #79c0ff; }
 
     .off-viewer pre {
       font-family: var(--mono);
@@ -573,10 +576,24 @@
       viewer.appendChild(d);
     }
 
+    function appendHighlighted(pre, text) {
+      const re = /0x[0-9A-Fa-f]+/g;
+      let last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) pre.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const span = document.createElement("span");
+        span.className = "hex";
+        span.textContent = m[0];
+        pre.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) pre.appendChild(document.createTextNode(text.slice(last)));
+    }
+
     function showPre(text) {
       viewer.innerHTML = "";
       const pre = document.createElement("pre");
-      pre.textContent = text;
+      appendHighlighted(pre, text);
       viewer.appendChild(pre);
     }
 
