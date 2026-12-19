@@ -29,18 +29,6 @@
       overflow: hidden;
     }
 
-    .blog-back {
-      position: fixed;
-      top: 18px;
-      left: 18px;
-      z-index: 60;
-      display: inline-flex;
-      color: #fff;
-      opacity: 0.9;
-    }
-    .blog-back:hover { opacity: 1; }
-    .blog-back svg { width: 22px; height: 22px; display: block; }
-
     .off-shell {
       display: grid;
       grid-template-columns: 200px minmax(0, 1fr) 260px;
@@ -48,7 +36,6 @@
       height: 100vh;
       height: 100svh;
       padding: 14px;
-      padding-left: 56px;
     }
 
     .off-nav {
@@ -225,7 +212,7 @@
         flex-direction: column;
         height: auto;
         min-height: 100svh;
-        padding: 60px 12px 14px;
+        padding: 14px 12px;
       }
       .off-nav {
         flex-direction: row;
@@ -241,10 +228,6 @@
   </style>
 </head>
 <body>
-  <a class="blog-back" href="/" aria-label="Back">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>
-  </a>
-
   <div class="off-shell">
     <aside class="off-nav" id="nav">
       <button class="off-nav-item" type="button" data-section="exports">Il2cpp Exports</button>
