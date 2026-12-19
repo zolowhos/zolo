@@ -146,9 +146,6 @@
 
     .off-version-choice:hover { background: rgba(255, 255, 255, 0.05); }
 
-    .off-version-choice .check { width: 14px; color: #fff; opacity: 0; }
-    .off-version-choice.is-current .check { opacity: 1; }
-
     .off-compare-bar {
       display: flex;
       align-items: center;
@@ -447,12 +444,8 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "off-version-choice" + (ver.build === state.build ? " is-current" : "");
-        const check = document.createElement("span");
-        check.className = "check";
-        check.textContent = "✓";
         const label = document.createElement("span");
         label.textContent = versionLabelText(ver);
-        b.appendChild(check);
         b.appendChild(label);
         b.addEventListener("click", () => {
           state.build = ver.build;
