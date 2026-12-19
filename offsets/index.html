@@ -15,6 +15,9 @@
       --text: #f4f4f4;
       --dim: #8d8d8d;
       --dimmer: #5e5e5e;
+      --add: #7ee787;
+      --del: #ff7b72;
+      --chg: #e3b341;
       --mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
     }
 
@@ -146,7 +149,32 @@
     .off-version-choice .check { width: 14px; color: #fff; opacity: 0; }
     .off-version-choice.is-current .check { opacity: 1; }
 
-    .off-version-choice .added { margin-left: auto; color: var(--dimmer); font-size: 11px; }
+    .off-compare-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .off-compare-bar[hidden] { display: none; }
+
+    .off-cmp-select {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .off-cmp-select:hover { border-color: rgba(255, 255, 255, 0.18); }
+
+    .cmp-arrow { color: var(--dim); font-size: 14px; flex: 0 0 auto; }
 
     .off-viewer-wrap {
       flex: 1;
@@ -183,6 +211,28 @@
       text-align: center;
       padding: 20px;
     }
+
+    .diff {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    .diff .d-head {
+      color: var(--text);
+      font-weight: 600;
+      padding-top: 14px;
+    }
+
+    .diff .d-head:first-child { padding-top: 0; }
+
+    .diff .d-add { color: var(--add); }
+    .diff .d-del { color: var(--del); }
+    .diff .d-chg { color: var(--chg); }
+    .diff .d-ctx { color: var(--dim); }
+    .diff .d-skip { color: var(--dimmer); font-style: italic; }
+    .diff .d-none { color: var(--dimmer); }
 
     .off-log {
       background: var(--panel);
@@ -235,6 +285,8 @@
       .off-viewer-wrap { min-height: 62svh; }
       .off-log { max-height: 300px; }
       .off-version-menu { min-width: 0; width: calc(100vw - 40px); }
+      .off-compare-bar { flex-direction: column; align-items: stretch; }
+      .cmp-arrow { display: none; }
     }
   </style>
 </head>
@@ -255,6 +307,11 @@
           <span class="caret">▾</span>
         </button>
         <div class="off-version-menu" id="version-menu" hidden></div>
+        <div class="off-compare-bar" id="compare-bar" hidden>
+          <select class="off-cmp-select" id="cmp-a" aria-label="Base version"></select>
+          <span class="cmp-arrow">→</span>
+          <select class="off-cmp-select" id="cmp-b" aria-label="Compared version"></select>
+        </div>
       </div>
 
       <div class="off-viewer-wrap">
@@ -271,39 +328,115 @@
     // Paste the raw pastebin URL for the log feed here, e.g.
     // "https://pastebin.com/raw/XXXXXXXX" — when empty, the local versions/log.txt is used.
     const LOG_PASTE = "";
+    const INDEX_PASTE = "https://pastebin.com/raw/eKY14QJL";
     const CORS_PROXY = "https://proxy.cors.dev/";
 
-    const state = { versions: [], section: "offsets", build: null, text: "" };
+    const SECTIONS = ["exports", "structs", "metadata", "offsets", "changelogs"];
+
+    const state = { versions: [], section: "offsets", build: null, cmpA: null, cmpB: null };
+    const pasteCache = {};
 
     const viewer = document.getElementById("viewer");
     const versionBtn = document.getElementById("version-btn");
     const versionLabel = document.getElementById("version-label");
     const versionMenu = document.getElementById("version-menu");
+    const compareBar = document.getElementById("compare-bar");
+    const cmpASelect = document.getElementById("cmp-a");
+    const cmpBSelect = document.getElementById("cmp-b");
+
+    function withScheme(u) { return /^https?:\/\//i.test(u) ? u : "https://" + u; }
+    function bust(u) { return u + (u.indexOf("?") >= 0 ? "&" : "?") + "_cb=" + Date.now(); }
+    function pasteUrl(u) { return bust(CORS_PROXY + withScheme(u)); }
+
+    function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
     function versionLabelText(v) {
-      return [v.manifest || "?", v.release || "?", v.build].join("  |  ");
+      return [v.manifest || "?", capitalize(v.type) || "?", v.build].join("  |  ");
+    }
+
+    function parseIndex(text) {
+      const out = [];
+      text.split(/\r?\n/).forEach(raw => {
+        const line = raw.trim();
+        if (!line) return;
+        const f = line.split("|").map(s => s.trim());
+        if (f.length < 4 || !/^\d+$/.test(f[1])) return;
+        out.push({ type: f[0], build: f[1], manifest: f[2], link: f[3] });
+      });
+      out.sort((a, b) => Number(b.build) - Number(a.build));
+      return out;
+    }
+
+    function parseSections(text) {
+      const sec = { offsets: [], exports: [], structs: [] };
+      let cur = "offsets";
+      text.split(/\r?\n/).forEach(line => {
+        const h = line.match(/^\s*\[(offsets|exports|structs)\]\s*$/i);
+        if (h) { cur = h[1].toLowerCase(); return; }
+        sec[cur].push(line);
+      });
+      Object.keys(sec).forEach(k => {
+        while (sec[k].length && !sec[k][sec[k].length - 1].trim()) sec[k].pop();
+        while (sec[k].length && !sec[k][0].trim()) sec[k].shift();
+      });
+      return sec;
+    }
+
+    function loadVersionData(build) {
+      if (!pasteCache[build]) {
+        const v = state.versions.find(x => x.build === build);
+        pasteCache[build] = v
+          ? fetch(pasteUrl(v.link)).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then(parseSections)
+          : Promise.reject(new Error("unknown build"));
+      }
+      return pasteCache[build];
     }
 
     function parseHash() {
-      const m = location.hash.replace(/^#/, "").match(/^(\w+)(?:\/(\w+))?$/);
+      const m = location.hash.replace(/^#/, "").match(/^(\w+)(?:\/([\w,]+))?$/);
       if (m) {
-        if (["exports", "structs", "metadata", "offsets", "changelogs"].includes(m[1])) state.section = m[1];
-        if (m[2]) state.build = m[2];
+        if (SECTIONS.includes(m[1])) state.section = m[1];
+        if (m[2]) {
+          if (state.section === "changelogs" && m[2].includes(",")) {
+            const parts = m[2].split(",");
+            state.cmpA = parts[0];
+            state.cmpB = parts[1];
+          } else {
+            state.build = m[2];
+          }
+        }
       }
     }
 
     function writeHash() {
-      history.replaceState(null, "", "#" + state.section + (state.build ? "/" + state.build : ""));
+      let h = state.section;
+      if (state.section === "changelogs") {
+        if (state.cmpA && state.cmpB) h += "/" + state.cmpA + "," + state.cmpB;
+      } else if (state.build) {
+        h += "/" + state.build;
+      }
+      history.replaceState(null, "", "#" + h);
     }
 
     async function loadVersions() {
-      const r = await fetch("versions/index.json");
-      const data = await r.json();
-      state.versions = data.versions || [];
+      try {
+        const r = await fetch(pasteUrl(INDEX_PASTE));
+        if (!r.ok) throw new Error(String(r.status));
+        state.versions = parseIndex(await r.text());
+      } catch {
+        state.versions = [];
+      }
       if (!state.build || !state.versions.some(v => v.build === state.build)) {
         state.build = state.versions.length ? state.versions[0].build : null;
       }
+      if (!state.cmpA || !state.versions.some(v => v.build === state.cmpA)) {
+        state.cmpA = state.versions.length > 1 ? state.versions[1].build : (state.versions[0] || {}).build || null;
+      }
+      if (!state.cmpB || !state.versions.some(v => v.build === state.cmpB)) {
+        state.cmpB = state.versions.length ? state.versions[0].build : null;
+      }
       renderVersionBar();
+      renderCompareBar();
     }
 
     function renderVersionBar() {
@@ -319,12 +452,8 @@
         check.textContent = "✓";
         const label = document.createElement("span");
         label.textContent = versionLabelText(ver);
-        const added = document.createElement("span");
-        added.className = "added";
-        added.textContent = ver.added ? "added " + ver.added : "";
         b.appendChild(check);
         b.appendChild(label);
-        b.appendChild(added);
         b.addEventListener("click", () => {
           state.build = ver.build;
           closeMenu();
@@ -335,6 +464,23 @@
         versionMenu.appendChild(b);
       });
     }
+
+    function renderCompareBar() {
+      [cmpASelect, cmpBSelect].forEach(sel => {
+        sel.innerHTML = "";
+        state.versions.forEach(ver => {
+          const o = document.createElement("option");
+          o.value = ver.build;
+          o.textContent = ver.build + "  (" + ver.type + ")";
+          sel.appendChild(o);
+        });
+      });
+      if (state.cmpA) cmpASelect.value = state.cmpA;
+      if (state.cmpB) cmpBSelect.value = state.cmpB;
+    }
+
+    cmpASelect.addEventListener("change", () => { state.cmpA = cmpASelect.value; loadCompare(); writeHash(); });
+    cmpBSelect.addEventListener("change", () => { state.cmpB = cmpBSelect.value; loadCompare(); writeHash(); });
 
     function closeMenu() {
       versionMenu.hidden = true;
@@ -364,34 +510,190 @@
         b.classList.toggle("is-active", b.dataset.section === state.section));
     }
 
+    function updateBars() {
+      const cmp = state.section === "changelogs";
+      versionBtn.style.display = cmp ? "none" : "";
+      compareBar.hidden = !cmp;
+      if (cmp) closeMenu();
+    }
+
+    function emptyState(msg) {
+      viewer.innerHTML = "";
+      const d = document.createElement("div");
+      d.className = "off-empty";
+      d.textContent = msg;
+      viewer.appendChild(d);
+    }
+
+    function showPre(text) {
+      viewer.innerHTML = "";
+      const pre = document.createElement("pre");
+      pre.textContent = text;
+      viewer.appendChild(pre);
+    }
+
     async function loadSection() {
       setActiveNav();
+      updateBars();
+      viewer.scrollTop = 0;
+      if (state.section === "changelogs") { loadCompare(); return; }
       if (!state.build) {
-        viewer.innerHTML = '<div class="off-empty">no versions published yet</div>';
+        emptyState("no versions published yet");
         return;
       }
-      const path = "versions/" + state.build + "/" + state.section + ".txt";
-      state.text = "";
-      viewer.innerHTML = '<div class="off-empty">loading…</div>';
-      try {
-        const r = await fetch(path);
-        if (!r.ok) throw new Error(String(r.status));
-        const text = await r.text();
-        state.text = text;
-        const pre = document.createElement("pre");
-        pre.textContent = text;
-        viewer.innerHTML = "";
-        viewer.appendChild(pre);
-      } catch {
-        viewer.innerHTML = '<div class="off-empty">no ' + state.section + ' data for build ' + state.build + ' yet</div>';
+      if (state.section === "metadata") {
+        emptyState("loading…");
+        try {
+          const r = await fetch("versions/" + state.build + "/metadata.txt");
+          if (!r.ok) throw new Error(String(r.status));
+          const text = (await r.text()).replace(/\s+$/, "");
+          if (!text.trim()) throw new Error("empty");
+          showPre(text);
+        } catch {
+          emptyState("no metadata data for build " + state.build + " yet");
+        }
+        return;
       }
+      emptyState("loading…");
+      try {
+        const sec = await loadVersionData(state.build);
+        const lines = sec[state.section] || [];
+        if (!lines.length) {
+          emptyState("no " + state.section + " data for build " + state.build + " yet");
+          return;
+        }
+        showPre(lines.join("\n"));
+      } catch {
+        emptyState("version data unavailable");
+      }
+    }
+
+    function parseOffsetRows(lines) {
+      const map = new Map();
+      lines.forEach(line => {
+        const m = line.match(/^\s*(\S+)\s*->\s*(\S+)\s+(0x[0-9A-Fa-f]+)\s*$/);
+        if (m) map.set(m[2], { obf: m[1], rva: m[3].toUpperCase() });
+      });
+      return map;
+    }
+
+    function diffOffsets(aLines, bLines) {
+      const a = parseOffsetRows(aLines), b = parseOffsetRows(bLines);
+      const added = [], removed = [], changed = [];
+      for (const [name, rb] of b) {
+        if (!a.has(name)) added.push({ name, obf: rb.obf, rva: rb.rva });
+        else {
+          const ra = a.get(name);
+          if (ra.rva !== rb.rva) changed.push({ name, from: ra.rva, to: rb.rva });
+        }
+      }
+      for (const [name, ra] of a) {
+        if (!b.has(name)) removed.push({ name, obf: ra.obf, rva: ra.rva });
+      }
+      return { added, removed, changed };
+    }
+
+    function diffLines(aLines, bLines) {
+      let a = aLines.slice(), b = bLines.slice();
+      let pre = 0;
+      while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+      let suf = 0;
+      while (suf < a.length - pre && suf < b.length - pre && a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+      const ops = [];
+      a.slice(0, pre).forEach(l => ops.push({ t: " ", l }));
+      const am = a.slice(pre, a.length - suf), bm = b.slice(pre, b.length - suf);
+      if (am.length * bm.length > 4000000) {
+        am.forEach(l => ops.push({ t: "-", l }));
+        bm.forEach(l => ops.push({ t: "+", l }));
+      } else {
+        const dp = Array.from({ length: am.length + 1 }, () => new Uint16Array(bm.length + 1));
+        for (let i = am.length - 1; i >= 0; i--) {
+          for (let j = bm.length - 1; j >= 0; j--) {
+            dp[i][j] = am[i] === bm[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+          }
+        }
+        let i = 0, j = 0;
+        while (i < am.length && j < bm.length) {
+          if (am[i] === bm[j]) { ops.push({ t: " ", l: am[i] }); i++; j++; }
+          else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ t: "-", l: am[i] }); i++; }
+          else { ops.push({ t: "+", l: bm[j] }); j++; }
+        }
+        while (i < am.length) { ops.push({ t: "-", l: am[i] }); i++; }
+        while (j < bm.length) { ops.push({ t: "+", l: bm[j] }); j++; }
+      }
+      a.slice(a.length - suf).forEach(l => ops.push({ t: " ", l }));
+      return ops;
+    }
+
+    function diffLine(parent, cls, text) {
+      const d = document.createElement("div");
+      d.className = cls;
+      d.textContent = text;
+      parent.appendChild(d);
+    }
+
+    async function loadCompare() {
+      if (!state.cmpA || !state.cmpB) {
+        emptyState("no versions published yet");
+        return;
+      }
+      emptyState("loading…");
+      let secA, secB;
+      try {
+        [secA, secB] = await Promise.all([loadVersionData(state.cmpA), loadVersionData(state.cmpB)]);
+      } catch {
+        emptyState("version data unavailable");
+        return;
+      }
+      viewer.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "diff";
+
+      const od = diffOffsets(secA.offsets, secB.offsets);
+      diffLine(wrap, "d-head", "Offsets");
+      if (!od.added.length && !od.removed.length && !od.changed.length) {
+        diffLine(wrap, "d-none", "  no changes");
+      } else {
+        od.added.forEach(x => diffLine(wrap, "d-add", "+ " + x.obf + " -> " + x.name + " " + x.rva));
+        od.removed.forEach(x => diffLine(wrap, "d-del", "- " + x.obf + " -> " + x.name + " " + x.rva));
+        od.changed.forEach(x => diffLine(wrap, "d-chg", "~ " + x.name + "  " + x.from + " -> " + x.to));
+      }
+
+      [["structs", "Structs"], ["exports", "Exports"]].forEach(([key, label]) => {
+        if (!secA[key].length && !secB[key].length) return;
+        diffLine(wrap, "d-head", label);
+        const ops = diffLines(secA[key], secB[key]);
+        if (!ops.some(o => o.t !== " ")) {
+          diffLine(wrap, "d-none", "  no changes");
+          return;
+        }
+        let run = [];
+        const flush = () => {
+          if (run.length <= 8) {
+            run.forEach(l => diffLine(wrap, "d-ctx", "  " + l));
+          } else {
+            run.slice(0, 3).forEach(l => diffLine(wrap, "d-ctx", "  " + l));
+            diffLine(wrap, "d-skip", "  … " + (run.length - 6) + " unchanged lines …");
+            run.slice(-3).forEach(l => diffLine(wrap, "d-ctx", "  " + l));
+          }
+          run = [];
+        };
+        ops.forEach(o => {
+          if (o.t === " ") { run.push(o.l); return; }
+          flush();
+          diffLine(wrap, o.t === "+" ? "d-add" : "d-del", o.t + " " + o.l);
+        });
+        flush();
+      });
+
+      viewer.appendChild(wrap);
     }
 
     async function loadLog() {
       const box = document.getElementById("log-entries");
       let text = "";
       try {
-        const url = LOG_PASTE ? CORS_PROXY + LOG_PASTE : "versions/log.txt";
+        const url = LOG_PASTE ? pasteUrl(LOG_PASTE) : "versions/log.txt";
         const r = await fetch(url);
         if (!r.ok) throw new Error(String(r.status));
         text = await r.text();
@@ -422,7 +724,7 @@
     setActiveNav();
     loadVersions().then(loadSection);
     loadLog();
-    window.addEventListener("hashchange", () => { parseHash(); setActiveNav(); renderVersionBar(); loadSection(); });
+    window.addEventListener("hashchange", () => { parseHash(); setActiveNav(); renderVersionBar(); renderCompareBar(); loadSection(); });
     writeHash();
   </script>
 </body>
