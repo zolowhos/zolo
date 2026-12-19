@@ -264,8 +264,6 @@
       gap: 12px;
     }
 
-    .meta-title { font-size: 15px; font-weight: 600; }
-
     .meta-files { display: flex; flex-direction: column; gap: 8px; }
 
     .meta-file {
@@ -655,12 +653,6 @@
       viewer.innerHTML = "";
       const card = document.createElement("div");
       card.className = "meta-card";
-      if (cfg.title) {
-        const h = document.createElement("div");
-        h.className = "meta-title";
-        h.textContent = cfg.title;
-        card.appendChild(h);
-      }
       if (cfg.files && cfg.files.length) {
         const files = document.createElement("div");
         files.className = "meta-files";
