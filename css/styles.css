@@ -1098,6 +1098,13 @@ html.projects-page::-webkit-scrollbar-thumb {
 
 .post-copy td { color: #b9b9be; }
 
+.post-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 22px;
+}
+
+.post-table-wrap table { min-width: 680px; }
+
 .post-figure {
   margin: 26px 0 30px;
   text-align: center;
