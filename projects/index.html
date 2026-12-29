@@ -492,9 +492,9 @@ Cpp2IL / Il2CppInterop / dumpers: everything downstream just works</code></pre>
          └─ wrap (Action&lt;EventData&gt;, EventData) → manager Post (0x1810C0590)
              └─ main-thread DispatchedUpdate (0x1810C02F0) → EventReceived multicast (+0x90)
                  └─ 15 void(EventData) subscribers (each filters its own codes)
-                     └─ td4494 live stats counter 0x19E0760 counts every event by name</code></pre>
+                     └─ td4494 live stats counter 0x19E0760 counts every event by name (called from the shim at 0x1819CFCB2)</code></pre>
           <p><code>EventData</code> carries the same fields the sender put in: <code>Code</code> at +0x10, <code>Parameters</code> at +0x18, <code>Sender</code> at +0x24 (<code>get_Sender</code> 0x7B0F8E0), and the payload as <code>CustomData</code> at +0x30 (<code>get_CustomData</code> 0x7B0F960). The payload key inside <code>Parameters</code> is <code>0xF5</code> (245).</p>
-          <p>The subscribers are the complete set: td999.A/B (the network manager), td1057 (the network object/player sync manager), the EventReplicator ×4 (td1101), file transfer ×2 (td875), EAC glue (td824), td3051 static, td4494 stats, the shim, and the base client. The display names in the table come from VRChat's own stats tables in td4494: a <code>Dictionary&lt;byte,string&gt;</code> with 52 entries, plus a <code>Dictionary&lt;byte,int&gt;</code> of 48 per-code caps and config values — that second table is what event 34 adjusts.</p>
+          <p>The subscribers are the complete set: td999.A <code>0x1FDAE00</code> and td999.B <code>0x1FDBD30</code> (the network manager), td1057 <code>0x20258E0</code> (the network object/player sync manager), the EventReplicator ×4 (td1101: <code>0x20954D0/0x2095BD0/0x2096570/0x2096CD0</code>), file transfer ×2 (td875: <code>0x1F1F520/0x1F20810</code>), EAC glue (td824: <code>0x1EC5F60</code>), td3051 static (<code>0x1810B8330</code>), td4494 stats (<code>0x19E0660</code>), the shim (<code>0x19CF910</code>), and the base client (<code>0x283D4E0</code>). The display names in the table come from VRChat's own stats tables in td4494: a <code>Dictionary&lt;byte,string&gt;</code> with 52 entries, plus a <code>Dictionary&lt;byte,int&gt;</code> of 48 per-code caps and config values — that second table is what event 34 adjusts. A third <code>Dictionary&lt;byte,string[]&gt;</code> at +0x10 is a lazy cache filled by <code>0x19E14B0</code>, not the cctor. Codes with no display name: 51, 76, 78, 82, 124, 91 (52/53/66 exist only in the caps dict). <code>0x19E0660(EventData,int)</code> is a dead wrapper in this build — the live counter <code>0x19E0760</code> is called from inside the shim.</p>
           <h3>Direction and trust</h3>
           <p>The server relays events between clients without semantic validation. <code>Sender</code> is the originating actor number, and <strong><code>Sender == 0</code> means server-relayed or server-originated</strong> — ownership, portals, moderation, face tracking, rate limits all arrive that way. Handlers split on <code>Sender == 0</code> because it's a privilege boundary: a client can forge any event code, but it can't forge the server's sender id.</p>
           <p>Delivery mode matters too: reliable for state, ownership, and moderation; unreliable for voice (event 1), movement (12), and the serialization events (7/17).</p>
@@ -553,7 +553,7 @@ Cpp2IL / Il2CppInterop / dumpers: everything downstream just works</code></pre>
           <tr><td>67 · 0x43</td><td>—</td><td>—</td><td>—</td><td>No handler.</td></tr>
           <tr><td>72 · 0x48</td><td>—</td><td>client→room</td><td>boxed <code>byte</code></td><td>arg = <code>(payload byte == 0)</code> → <code>td1506+0x260</code> bool wrapper <code>vt+0x2A8</code>.</td></tr>
           <tr><td>73 · 0x49</td><td><code>content_token</code></td><td>server→client</td><td><code>PhotonHashtable</code> <code>{fileId, fileVersion, variant, avatarToken, avatarTokenExp}</code></td><td>File-transfer completion (td875 <code>0x1F1F520</code>).</td></tr>
-          <tr><td>74 · 0x4A</td><td><code>placeable_event</code></td><td>server→client (<code>Sender==0</code>)</td><td><code>Dictionary</code>/object</td><td>Portal, camera, sticker, print, drone, warp, inventory prop → td2638 <code>0x1828BE790</code> (~11-kind router: sticker Sprite arm, 8 singleton managers, UniTask arm, LogError default).</td></tr>
+          <tr><td>74 · 0x4A</td><td><code>placeable_event</code></td><td>server→client (<code>Sender==0</code>)</td><td><code>Dictionary&lt;byte,object&gt;</code>: key 0 kind, 1 op (0 create/1 destroy/128 event), 2/3 owner, 4/5 pos/rot, 128+ kind payload</td><td>World-object multiplexer → td2638 <code>0x1828BE790</code> → jump table <code>0x28BED80</code> (kinds 0–11; accepts 0,3,4,5,6,7,8,10,11; 1/2/9 → "Unknown placeable type"). Portal, camera, sticker, print, drone, warp, inventory prop — per-kind payloads in the deep dive below.</td></tr>
           <tr><td>76 · 0x4C</td><td>—</td><td>client→room</td><td><code>Dictionary&lt;byte,object&gt;</code></td><td>td1506 <code>0x1823DF130(dict)</code> on <code>player+0x20</code> (player-manager dict apply).</td></tr>
           <tr><td>77 · 0x4D</td><td><code>instance_content_settings_update</code></td><td>server→client</td><td>object</td><td><code>0x181FDE530</code> — dedup (<code>HashSet.AddIfNotPresent</code> + two dict lookups) → routes to td1506 method.</td></tr>
           <tr><td>78 · 0x4E</td><td>—</td><td>client→room</td><td><code>Dictionary&lt;byte,object&gt;</code></td><td>Gated call on manager <code>+0x358</code>: gate iface slot 0x15, then invoke slot 0x4F with the dict.</td></tr>
@@ -633,7 +633,7 @@ Cpp2IL / Il2CppInterop / dumpers: everything downstream just works</code></pre>
             </tbody>
           </table>
           </div>
-          <p><strong>Delivery:</strong> <code>RaiseEvent(74, dict, Reliable)</code>. On receive <code>EventData.Sender == 0</code> (server-relayed) — the real owner is in the payload: <strong>key 2 for portals, key 3 for everything else</strong> (a <code>usr_…</code> id — match against loaded players by UserId, not actor). On the outgoing side keys 0/1 are obfuscated enums; they come back as plain bytes.</p>
+          <p><strong>Delivery:</strong> <code>RaiseEvent(74, dict, Reliable)</code>. On receive <code>EventData.Sender == 0</code> (server-relayed) — the real owner is in the payload: <strong>key 2 for portals, key 3 for everything else</strong> (a <code>usr_…</code> id — match against loaded players by UserId, not actor). On the outgoing side keys 0/1 are obfuscated enums; they come back as plain bytes — the dispatcher reads them as exact <code>System.Byte</code> boxes, so a non-Byte box (e.g. an enum) takes the invalid-cast path.</p>
           <h3>Dec-11 handler chain (verified)</h3>
           <pre><code>td1057 0x20258E0 (code 74 -&gt; 0x2028134)
   -&gt; td2638 0x1828BE790(object customData)       // static void
@@ -687,11 +687,12 @@ Cpp2IL / Il2CppInterop / dumpers: everything downstream just works</code></pre>
 6   : int32    0
 7   : bool     true
 8   : byte     0
+11  : int32    owner actor nr (incoming; resolved via GetPlayer, not Sender)
 128 : string   prop_829ba6f6-…   prop definition id (prefab)
 129 : float    size
 130 : int32    viewId
 132 : string   inv_0c262f27-…    inventory item id</code></pre>
-          <p>Incoming form carries a few extra keys. Handler: <code>0x181357A90</code> singleton → sub-object at <code>+0x78</code> → <code>0x181371130(sub, op, dict)</code>.</p>
+          <p>Incoming form carries a few extra keys. The prop handler accepts ops 0 (create), 1 (destroy), 128, and <strong>129</strong> — the common op table only lists the first three. Handler: <code>0x181357A90</code> singleton → sub-object at <code>+0x78</code> → <code>0x181371130(sub, op, dict)</code>.</p>
           <h3>Sticker — kind 8</h3>
           <pre><code>0   : byte     8
 1   : byte     0
@@ -756,8 +757,6 @@ gift drop : 0:0, 1:2, 2:usr_…, 3:usr_…, 4/5 pos/rot, 128:"Dynamic_3", 129:0,
             <li><strong>Inventory props</strong> are the "prop creation" path: <code>prop_&lt;uuid&gt;</code> (definition) + <code>inv_&lt;uuid&gt;</code> (inventory item) + <code>size</code> + <code>viewId</code>; the client spawns the prop prefab and assigns the view. <code>inv_</code>/<code>prop_</code> ids are server-issued inventory items; a custom client can put arbitrary strings there (the server may validate).</li>
             <li><strong>Portals:</strong> op 0 with key 132 = instance id (<code>worldId:instance</code> short name) and optional key 133 world metadata; the client creates a portal to that instance at pos/rot with a 30 s lifetime. Destroy = op 1.</li>
           </ul>
-          <hr>
-          <p><em>Every row in this post was re-verified against the shipped binary — a dedicated verification pass plus adversarial truth audits of the event-2/ban path and the pipeline claims. Where an earlier draft was wrong (event 2 is a LocalizableString + log, not face tracking; event 18 is the Udon network-event receiver; event 25 is the typing twin of 44), the corrections are baked into the table.</em></p>
         </div>
       </article>
     </section>
