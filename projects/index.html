@@ -468,7 +468,7 @@ Cpp2IL / Il2CppInterop / dumpers: everything downstream just works</code></pre>
         </header>
         <img class="post-hero" src="../assets/imgs/photon-hero.png" alt="Photon event send and receive pipeline">
         <div class="post-copy">
-          <p class="post-lede"><em>Every gameplay interaction in VRChat's online world - voice, movement, chat, ownership, moderation - travels as a Photon Realtime RaiseEvent with a one-byte code. This is the full static map of that layer: how events go out, how they come back in, and what all ~70 live codes actually do, recovered from the December GameAssembly.dll.</em></p>
+          <p class="post-lede"><em>Every interaction in VRChat's online world is a Photon RaiseEvent with a one-byte code. This guided tour of the event layer covers how events are sent, how they come back in, and what each of the ~70 live codes does - recovered from the December GameAssembly.dll.</em></p>
           <hr>
           <p>Build: Dec-11 <code>GameAssembly.dll</code> (Unity 6000.0.67f1, metadata v31, image base <code>0x180000000</code>). Everything below is static reverse engineering from the decrypted dump and the binary; RVAs are GameAssembly RVAs.</p>
           <hr>
